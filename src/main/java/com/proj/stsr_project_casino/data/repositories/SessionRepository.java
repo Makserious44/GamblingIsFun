@@ -2,7 +2,7 @@ package com.proj.stsr_project_casino.data.repositories;
 
 import com.proj.stsr_project_casino.data.entities.Session;
 import com.proj.stsr_project_casino.data.entities.User;
-import com.proj.stsr_project_casino.web.records.SessionInfo;
+import com.proj.stsr_project_casino.web.records.SessionDTO;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -19,5 +19,5 @@ public interface SessionRepository extends CrudRepository<Session, String> {
     @Modifying
     @Transactional
     @Query("insert into sessions (sessionKey, user, removeAfter) values (:#{#session.sessionKey}, :#{#session.user}, :expirationTime)")
-    void create(@Param("session") SessionInfo session, @Param("expirationTime") LocalDateTime time);
+    void create(@Param("session") SessionDTO session, @Param("expirationTime") LocalDateTime time);
 }

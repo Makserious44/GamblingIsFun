@@ -1,14 +1,13 @@
 package com.proj.stsr_project_casino.web.services;
 
 import com.proj.stsr_project_casino.data.entities.User;
-import com.proj.stsr_project_casino.data.repositories.SessionRepository;
 import com.proj.stsr_project_casino.data.repositories.UserRepository;
 import com.proj.stsr_project_casino.web.exceptions.UserRegisterException;
 import com.proj.stsr_project_casino.web.exceptions.UserSessionException;
-import com.proj.stsr_project_casino.web.records.BalanceInfo;
-import com.proj.stsr_project_casino.web.records.LoginInfo;
-import com.proj.stsr_project_casino.web.records.RegisterInfo;
-import com.proj.stsr_project_casino.web.records.UserInfo;
+import com.proj.stsr_project_casino.web.records.BalanceDTO;
+import com.proj.stsr_project_casino.web.records.LoginDTO;
+import com.proj.stsr_project_casino.web.records.RegisterDTO;
+import com.proj.stsr_project_casino.web.records.UserDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -23,17 +22,17 @@ public class UserService {
         this.sessionService = sessionService;
     }
 
-    public UserInfo loginUser(LoginInfo info) {
+    public UserDTO loginUser(LoginDTO info) {
         var user = userRepository.findUserByLoginAndPassword(info.login(), info.password());
         var session = sessionService.getSession(user);
-        return new UserInfo(user, session.sessionKey());
+        return new UserDTO(user, session.sessionKey());
     }
 
-    public UserInfo registerUser(RegisterInfo info) throws UserRegisterException {
+    public UserDTO registerUser(RegisterDTO info) throws UserRegisterException {
         try {
             var user = userRepository.save(new User(null, info.login(), info.email(), info.password(), 0));
             var session = sessionService.getSession(user);
-            return new UserInfo(user, session.sessionKey());
+            return new UserDTO(user, session.sessionKey());
         }
         catch (Exception e) {
             System.out.println("Exception occurred");
@@ -41,7 +40,7 @@ public class UserService {
         }
     }
 
-    public UserInfo deposit(BalanceInfo info) {
+    public UserDTO deposit(BalanceDTO info) {
         if (info.amount() <= 0)
             throw new IllegalArgumentException("Deposit amount can't be non-positive");
 
@@ -52,10 +51,10 @@ public class UserService {
         user.setBalance(user.getBalance() + info.amount());
         userRepository.save(user);
 
-        return new UserInfo(user, info.sessionKey());
+        return new UserDTO(user, info.sessionKey());
     }
 
-    public UserInfo withdraw(BalanceInfo info) {
+    public UserDTO withdraw(BalanceDTO info) {
         if (info.amount() <= 0)
             throw new IllegalArgumentException("Withdraw amount can't be non-positive");
 
@@ -69,6 +68,6 @@ public class UserService {
         user.setBalance(user.getBalance() - info.amount());
         userRepository.save(user);
 
-        return new UserInfo(user, info.sessionKey());
+        return new UserDTO(user, info.sessionKey());
     }
 }

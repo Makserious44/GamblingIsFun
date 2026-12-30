@@ -2,7 +2,8 @@ package com.proj.stsr_project_casino.web.services;
 
 import com.proj.stsr_project_casino.data.entities.User;
 import com.proj.stsr_project_casino.data.repositories.SessionRepository;
-import com.proj.stsr_project_casino.web.records.SessionInfo;
+import com.proj.stsr_project_casino.web.records.SessionDTO;
+import com.proj.stsr_project_casino.web.records.SessionKeyDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -18,7 +19,11 @@ public class SessionService {
         this.sessionRepository = sessionRepository;
     }
 
-    public SessionInfo getSession(User user) {
+    public boolean validateSession(SessionKeyDTO key) {
+        return sessionRepository.findById(key.sessionKey()).isPresent();
+    }
+
+    public SessionDTO getSession(User user) {
         var session = sessionRepository.findSessionByUser(user);
 
         if (session == null) {
@@ -31,12 +36,12 @@ public class SessionService {
             return null;
         }
 
-        return new SessionInfo(session);
+        return new SessionDTO(session);
     }
 
     public void addSession(User user) {
         sessionRepository.create(
-            new SessionInfo(
+            new SessionDTO(
                     getSessionKey(),
                     user
             ),
