@@ -17,9 +17,8 @@ import javax.sql.DataSource;
 @Configuration
 @ConfigurationPropertiesScan
 @EnableJpaRepositories("com.proj.stsr_project_casino.data.repositories")
-//@ComponentScan(basePackages = {"com.proj.stsr_project_casino.data.repositories"})
 @EnableTransactionManagement
-public class AppConfig {
+public class DataConfig {
     @Bean
     public DataSource dataSource() {
         DriverManagerDataSource dataSource = new DriverManagerDataSource();
