@@ -7,16 +7,25 @@ import com.proj.stsr_project_casino.web.records.SessionDTO;
 import com.proj.stsr_project_casino.web.records.SessionKeyDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.Random;
 
 @Service
-@RequiredArgsConstructor
 public class SessionService {
-    private static final int SESSION_LIFETIME_MINUTES = 1;
+    private final int SESSION_LIFETIME_MINUTES;
     private final SessionRepository sessionRepository;
+
+    @Autowired
+    public SessionService(
+            @Value("${session.expirationTime}") int sessionLifetimeMinutes,
+            SessionRepository sessionRepository
+    ) {
+        this.SESSION_LIFETIME_MINUTES = sessionLifetimeMinutes;
+        this.sessionRepository = sessionRepository;
+    }
 
     public boolean validateSession(SessionKeyDTO key) {
         return sessionRepository.findById(key.sessionKey()).isPresent();

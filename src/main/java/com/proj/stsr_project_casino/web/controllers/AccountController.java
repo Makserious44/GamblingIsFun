@@ -27,4 +27,10 @@ public class AccountController {
         System.out.println(result.hasErrors());
         return accountService.deleteAccount(info, id);
     }
+
+    @PostMapping(value = "/{id}/update-password", produces = "application/json")
+    public ErrorDTO updatePassword(@Valid @RequestBody AccountDTO info, @PathVariable int id, BindingResult result) {
+        System.out.println(result.hasErrors());
+        return accountService.updatePassword(info, id);
+    }
 }

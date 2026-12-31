@@ -6,5 +6,6 @@ public record AccountDTO(
         @NotNull String sessionKey,
         String login,
         String email,
-        String password
+        String oldPassword,
+        String newPassword
 ) {}

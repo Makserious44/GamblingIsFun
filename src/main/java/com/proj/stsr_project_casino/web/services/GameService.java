@@ -8,20 +8,32 @@ import com.proj.stsr_project_casino.web.game.PlayResult;
 import com.proj.stsr_project_casino.web.records.ResultDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.Objects;
 import java.util.Random;
 
 @Service
-@RequiredArgsConstructor
 public class GameService {
-    private static final int ROLL_COST = 160;
-    private static final int WIN_MULTIPLIER = 511;
+    private final int ROLL_COST;
+    private final int WIN_MULTIPLIER;
 
     private static final Random random = new Random();
     private final UserRepository userRepository;
     private final SessionService sessionService;
+
+    public GameService(
+            @Value("${game.rollCost:160}") int rollCost,
+            @Value("${game.winMultiplier:511}") int winMultiplier,
+            UserRepository userRepository,
+            SessionService sessionService
+    ) {
+        this.ROLL_COST = rollCost;
+        this.WIN_MULTIPLIER = winMultiplier;
+        this.userRepository = userRepository;
+        this.sessionService = sessionService;
+    }
 
     public ResultDTO getResults(String sessionKey) {
         var user = getUser(sessionKey);
