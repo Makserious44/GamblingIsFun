@@ -8,19 +8,15 @@ import com.proj.stsr_project_casino.web.records.BalanceDTO;
 import com.proj.stsr_project_casino.web.records.LoginDTO;
 import com.proj.stsr_project_casino.web.records.RegisterDTO;
 import com.proj.stsr_project_casino.web.records.UserDTO;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class UserService {
     private final UserRepository userRepository;
     private final SessionService sessionService;
-
-    @Autowired
-    public UserService(UserRepository userRepository, SessionService sessionService) {
-        this.userRepository = userRepository;
-        this.sessionService = sessionService;
-    }
 
     public UserDTO loginUser(LoginDTO info) {
         var user = userRepository.findUserByLoginAndPassword(info.login(), info.password());

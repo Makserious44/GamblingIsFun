@@ -4,16 +4,15 @@ import com.proj.stsr_project_casino.web.records.RegisterDTO;
 import com.proj.stsr_project_casino.web.records.UserDTO;
 import com.proj.stsr_project_casino.web.services.UserService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@RequiredArgsConstructor
 public class RegisterController {
     private final UserService service;
-
-    @Autowired
-    public RegisterController(UserService service) { this.service = service; }
 
     @RequestMapping(value = "/register", produces = "application/json", method = RequestMethod.POST)
     @ResponseBody

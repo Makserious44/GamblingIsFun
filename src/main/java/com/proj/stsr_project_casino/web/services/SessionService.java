@@ -4,6 +4,7 @@ import com.proj.stsr_project_casino.data.entities.User;
 import com.proj.stsr_project_casino.data.repositories.SessionRepository;
 import com.proj.stsr_project_casino.web.records.SessionDTO;
 import com.proj.stsr_project_casino.web.records.SessionKeyDTO;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -11,13 +12,9 @@ import java.time.LocalDateTime;
 import java.util.Random;
 
 @Service
+@RequiredArgsConstructor
 public class SessionService {
     private final SessionRepository sessionRepository;
-
-    @Autowired
-    public SessionService(SessionRepository sessionRepository) {
-        this.sessionRepository = sessionRepository;
-    }
 
     public boolean validateSession(SessionKeyDTO key) {
         return sessionRepository.findById(key.sessionKey()).isPresent();
