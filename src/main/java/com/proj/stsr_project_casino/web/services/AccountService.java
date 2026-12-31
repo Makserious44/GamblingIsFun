@@ -14,9 +14,11 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class AccountService {
     private final UserRepository userRepository;
+    private final SessionService sessionService;
 
     public ErrorDTO updateInfo(AccountDTO info, int id) {
-        var user = userRepository.findUserBySessionKey(info.sessionKey());
+        var sessionKey = sessionService.validateSessionKey(info.sessionKey());
+        var user = userRepository.findUserBySessionKey(sessionKey);
         if (user == null || user.getId() != id)
             throw new UserSessionException("Incorrect session key");
 
@@ -29,7 +31,8 @@ public class AccountService {
     }
 
     public ErrorDTO deleteAccount(AccountDTO info, int id) {
-        var user = userRepository.findUserBySessionKey(info.sessionKey());
+        var sessionKey = sessionService.validateSessionKey(info.sessionKey());
+        var user = userRepository.findUserBySessionKey(sessionKey);
         if (user == null || user.getId() != id)
             throw new UserSessionException("Incorrect session key");
 

@@ -40,7 +40,8 @@ public class UserService {
         if (info.amount() <= 0)
             throw new IllegalArgumentException("Deposit amount can't be non-positive");
 
-        var user = userRepository.findUserBySessionKey(info.sessionKey());
+        var sessionKey = sessionService.validateSessionKey(info.sessionKey());
+        var user = userRepository.findUserBySessionKey(sessionKey);
         if (user == null)
             throw new UserSessionException("Session key is invalid");
 
@@ -54,7 +55,8 @@ public class UserService {
         if (info.amount() <= 0)
             throw new IllegalArgumentException("Withdraw amount can't be non-positive");
 
-        var user = userRepository.findUserBySessionKey(info.sessionKey());
+        var sessionKey = sessionService.validateSessionKey(info.sessionKey());
+        var user = userRepository.findUserBySessionKey(sessionKey);
         if (user == null)
             throw new UserSessionException("Session key is invalid");
 

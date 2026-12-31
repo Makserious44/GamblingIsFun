@@ -21,6 +21,7 @@ public class GameService {
 
     private static final Random random = new Random();
     private final UserRepository userRepository;
+    private final SessionService sessionService;
 
     public ResultDTO getResults(String sessionKey) {
         var user = getUser(sessionKey);
@@ -39,7 +40,8 @@ public class GameService {
     }
 
     private User getUser(String sessionKey) {
-        var user = userRepository.findUserBySessionKey(sessionKey);
+        var key = sessionService.validateSessionKey(sessionKey);
+        var user = userRepository.findUserBySessionKey(key);
         if (user == null)
             throw new UserSessionException("Invalid session key");
 

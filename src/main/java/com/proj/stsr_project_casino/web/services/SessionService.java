@@ -1,5 +1,6 @@
 package com.proj.stsr_project_casino.web.services;
 
+import com.proj.stsr_project_casino.data.entities.Session;
 import com.proj.stsr_project_casino.data.entities.User;
 import com.proj.stsr_project_casino.data.repositories.SessionRepository;
 import com.proj.stsr_project_casino.web.records.SessionDTO;
@@ -14,36 +15,26 @@ import java.util.Random;
 @Service
 @RequiredArgsConstructor
 public class SessionService {
+    private static final int SESSION_LIFETIME_MINUTES = 1;
     private final SessionRepository sessionRepository;
 
     public boolean validateSession(SessionKeyDTO key) {
         return sessionRepository.findById(key.sessionKey()).isPresent();
     }
 
-    public SessionDTO getSession(User user) {
+    private boolean checkExpiration(Session session) {
+        return !session.getRemoveAfter().isAfter(LocalDateTime.now());
+    }
+
+    private Session getSessionKey(User user) {
         var session = sessionRepository.findSessionByUser(user);
 
-        if (session == null) {
-            addSession(user);
-            session = sessionRepository.findSessionByUser(user);
-        }
-
-        if (!session.getRemoveAfter().isAfter(LocalDateTime.now())) {
+        if (checkExpiration(session)) {
             sessionRepository.delete(session);
             return null;
         }
 
-        return new SessionDTO(session);
-    }
-
-    public void addSession(User user) {
-        sessionRepository.create(
-            new SessionDTO(
-                    getSessionKey(),
-                    user
-            ),
-            LocalDateTime.now().plusMinutes(10)
-        );
+        return session;
     }
 
     private String getSessionKey() {
@@ -55,5 +46,39 @@ public class SessionService {
         }
 
         return builder.toString();
+    }
+
+    private void addSession(User user) {
+        sessionRepository.create(
+                new SessionDTO(
+                        getSessionKey(),
+                        user
+                ),
+                LocalDateTime.now().plusMinutes(SESSION_LIFETIME_MINUTES)
+        );
+    }
+
+    public SessionDTO getSession(User user) {
+        var session = getSessionKey(user);
+
+        if (session == null) {
+            addSession(user);
+            return new SessionDTO(getSessionKey(user));
+        }
+
+        return new SessionDTO(session);
+    }
+
+    public String validateSessionKey(String sessionKey) {
+        var session = sessionRepository.findById(sessionKey).orElse(null);
+
+        if (session == null || checkExpiration(session)) {
+            return null;
+        }
+
+        session.setRemoveAfter(LocalDateTime.now().plusMinutes(SESSION_LIFETIME_MINUTES));
+        sessionRepository.save(session);
+
+        return session.getSessionKey();
     }
 }

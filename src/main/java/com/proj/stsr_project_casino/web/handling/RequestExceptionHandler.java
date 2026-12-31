@@ -17,12 +17,12 @@ public class RequestExceptionHandler {
         return new ErrorDTO(HttpStatus.CONFLICT.value(), e.getMessage());
     }
 
-    @ResponseStatus(HttpStatus.NOT_FOUND)
+    @ResponseStatus(HttpStatus.REQUEST_TIMEOUT)
     @ExceptionHandler(UserSessionException.class)
     public ErrorDTO handleSessionException(UserSessionException e) {
         System.out.println("Session exception");
         e.printStackTrace();
-        return new ErrorDTO(HttpStatus.NOT_FOUND.value(), e.getMessage());
+        return new ErrorDTO(HttpStatus.REQUEST_TIMEOUT.value(), e.getMessage());
     }
 
     @ResponseStatus(HttpStatus.EXPECTATION_FAILED)
